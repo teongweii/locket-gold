@@ -2,8 +2,14 @@
 // Locket: Gold + Filter Pack
 // @duyvinh09
 // ========= Phần cố định ========= //
-var ua = $request.headers["User-Agent"] || $request.headers["user-agent"],
-    obj = JSON.parse($response.body);
+var ua = $request.headers["User-Agent"] \vert{}\vert{} $request.headers["user-agent"] || "";
+var obj = {};
+
+try {
+    obj = JSON.parse($response.body || "{}");
+} catch (e) {
+    obj = {};
+}
 
 obj.Attention = "Chúc mừng bạn! Vui lòng không sử dụng chúng dưới mục đích thương mại!";
 
