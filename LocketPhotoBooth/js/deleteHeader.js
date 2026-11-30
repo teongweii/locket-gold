@@ -1,10 +1,11 @@
 /***********************************************
-> deleteHeader by duyvinh09
+> deleteHeader - phutrong07
 ***********************************************/
 
 const version = "V2.0.0";
 
-if (typeof $request === "undefined" \vert{}\vert{} !$request || !$request.headers) {$done({});
+if (typeof $request === "undefined" || !$request || !$request.headers) {
+    $done({});
 } else {
     const headersToStrip = new Set([
         "x-revenuecat-etag",
