@@ -2,12 +2,12 @@
 // Locket Filters & PhotoBooth Bridge
 // Endpoints: generateFilteredImage and generateCaption
 // Dùng cho: Loon / Quantumult X / Surge / Shadowrocket
-// Tác giả: @duyvinh09
-// Vui lòng khi chia sẽ hoặc lấy về, làm ơn để nguồn giúp mình. Mình cảm ơn
+// Tác giả: @duyvinh09 | Custom: phutrong07
 // ============================================================
-var WORKER = "https://locket.dinhduyvinh.tech/generateFilteredImage";
+var WORKER_BASE = "https://locket-phutrong07-failover.phutrong10112007.workers.dev";
+var WORKER = WORKER_BASE + "/generateFilteredImage";
 var NATIVE_API = /^https:\/\/(?:api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/(?:[^?#]*\/)?generateFilteredImage(?:\?|$)/i;
-var CAPTION_WORKER = "https://locket.dinhduyvinh.tech/generateCaption";
+var CAPTION_WORKER = WORKER_BASE + "/generateCaption";
 var NATIVE_CAPTION_API = /^https:\/\/(?:api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/(?:[^?#]*\/)?generateCaption(?:\?|$)/i;
 var isCaptionRequest = false;
 var finished = false;
@@ -46,14 +46,14 @@ function getHeader(source, name) {
 }
 
 (function run() {
-    var reqUrl = (typeof $request !== "undefined" && $request && $request.url) ?$request.url : "";
+    var reqUrl = (typeof $request !== "undefined" && $request && $request.url) ? $request.url : "";
     isCaptionRequest = NATIVE_CAPTION_API.test(reqUrl);
     if (!isCaptionRequest && !NATIVE_API.test(reqUrl)) return done({});
-    if ((($request &&$request.method) || "POST").toUpperCase() !== "POST") return done({});
+    if ((($request && $request.method) || "POST").toUpperCase() !== "POST") return done({});
 
     var original;
     try {
-        original = JSON.parse(($request &&$request.body) || "{}");
+        original = JSON.parse(($request && $request.body) || "{}");
         if (!original || !original.data || typeof original.data !== "object") throw Error("INVALID_DATA");
         if (!isCaptionRequest && (typeof original.data.image_url !== "string" || !original.data.image_url)) throw Error("IMAGE_URL_MISSING");
         if (isCaptionRequest && typeof (original.data.image_base64 || original.data.imageBase64) !== "string") throw Error("CAPTION_IMAGE_MISSING");
@@ -66,7 +66,7 @@ function getHeader(source, name) {
     }
 
     var forwardedBody = JSON.stringify(original);
-    var nativeHeaders = ($request &&$request.headers) || {};
+    var nativeHeaders = ($request && $request.headers) || {};
     var workerHeaders = {
         "Content-Type": "application/json",
         "Accept": "application/json"
@@ -80,7 +80,7 @@ function getHeader(source, name) {
         if (appCheck) workerHeaders["X-Firebase-AppCheck"] = appCheck;
     }
 
-    if (typeof $httpClient === "undefined" \vert{}\vert{} typeof $httpClient.post !== "function") {
+    if (typeof $httpClient === "undefined" || typeof $httpClient.post !== "function") {
         return respondError(503, "HTTPCLIENT_UNAVAILABLE");
     }
 
@@ -133,7 +133,7 @@ function getHeader(source, name) {
         try {
             var parsed = new URL(imageUrl);
             if (parsed.protocol !== "https:") throw Error("NOT_HTTPS");
-            var allowedWorker = parsed.hostname === "locket.dinhduyvinh.tech" && /^\/locket-filters\/[0-9a-f-]{36}\.jpg$/.test(parsed.pathname);
+            var allowedWorker = parsed.hostname === "locket-phutrong07-failover.phutrong10112007.workers.dev" && /^\/locket-filters\/[0-9a-f-]{36}\.jpg$/.test(parsed.pathname);
             var allowedFirebase = parsed.hostname === "firebasestorage.googleapis.com" && parsed.pathname.indexOf("/v0/b/locket-filters/o/") === 0;
             if (!allowedWorker && !allowedFirebase) throw Error("OUTPUT_HOST_DENIED");
         } catch (e) {
