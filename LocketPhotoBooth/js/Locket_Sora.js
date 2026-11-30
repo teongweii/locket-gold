@@ -1,8 +1,8 @@
 // ========= ID ========= //
 // Locket: Gold + Filter Pack
-// @duyvinh09
+// Custom: phutrong07
 // ========= Phần cố định ========= //
-var ua = $request.headers["User-Agent"] \vert{}\vert{} $request.headers["user-agent"] || "";
+var ua = $request.headers["User-Agent"] || $request.headers["user-agent"] || "";
 var obj = {};
 
 try {
